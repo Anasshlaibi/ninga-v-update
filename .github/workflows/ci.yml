@@ -28,9 +28,12 @@ jobs:
           gcc -Wall -Wextra -O2 recording-engine/storage/cinemadng_ring_writer.c -o /tmp/ring_writer_host
           gcc -Wall -Wextra -O2 recording-engine/storage/dng_writer.c -c -o /tmp/dng_writer.o
 
-      - name: Compile for AArch64 (ARM64 Cross-Compile Check)
+      - name: Compile AArch64 Payload & Verify Tracked SSD Binaries
         run: |
-          aarch64-linux-gnu-gcc -Wall -Wextra -O2 recording-engine/storage/cinemadng_ring_writer.c -o /tmp/ring_writer_arm64
+          make -C recording-engine arm64
+          test -f deploy/ssd_payload/verdanove/bin/libfakecopro.so
+          test -f deploy/ssd_payload/verdanove/bin/vraw_daemon_arm64
+          sh deploy/ssd_payload/verdanove/snoop_video_pipeline.sh --help
 
       - name: Audit CRC & Container Checksum Math
         run: |

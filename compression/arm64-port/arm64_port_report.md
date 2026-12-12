@@ -1,6 +1,6 @@
 # Blue Compressor ARM64 Cross-Compilation and Performance Report
 
-**Target Reference:** Atomos Ninja V (Xilinx Zynq UltraScale+ XCZU3EG)  
+**Target Reference:** Atomos Ninja V (Xilinx Zynq UltraScale+ XCZU5EV)  
 **CPU Architecture:** Quad-core ARM Cortex-A53 @ 1.2 GHz  
 **Test Binary:** `target/aarch64-unknown-linux-gnu/release/examples/bench_ninja_4k`  
 **Execution Environment:** QEMU User Emulation (`qemu-aarch64-static` on Linux x86_64 host)  
