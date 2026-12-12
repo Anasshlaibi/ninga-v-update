@@ -2,7 +2,7 @@ CC ?= gcc
 CROSS_CC ?= aarch64-linux-gnu-gcc
 CFLAGS ?= -O3 -Wall -Wextra -Werror -pthread -D_GNU_SOURCE
 LDFLAGS ?= -pthread
-QEMU_AARCH64 ?= qemu-aarch64-static
+QEMU_AARCH64 ?= $(shell command -v qemu-aarch64-static || command -v qemu-aarch64 || echo qemu-aarch64-static)
 
 HOST_TARGETS = vraw_daemon storage/cinemadng_ring_writer tests/test_neon_bayer_pack
 ARM64_TARGETS = vraw_daemon_arm64 storage/cinemadng_ring_writer_arm64 libfakecopro_arm64.so tests/test_neon_bayer_pack_arm64
