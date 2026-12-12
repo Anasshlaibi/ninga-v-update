@@ -1,5 +1,5 @@
 //! Benchmark specifically tailored for evaluating software compression on AArch64
-//! Target Reference: Atomos Ninja V (Quad-Core Cortex-A53 @ 1.2 GHz, ZynqMP XCZU3EG)
+//! Target Reference: Atomos Ninja V (Quad-Core Cortex-A53 @ 1.2 GHz, ZynqMP XCZU5EV)
 //! Input: 4K UHD (3840x2160) 12-bit Bayer RAW
 //! Compression: intoPIX TICO-RAW (Star-Tetrix Bayer Decorrelation + 5/3 Reversible DWT + Bit-packing)
 //!

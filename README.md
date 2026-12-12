@@ -1,10 +1,23 @@
 # VERDANOVE NINJA LAB
 
-**Project:** Verdanove — Atomos Ninja V Custom RAW Recorder Research  
+[![Firmware & Recording Engine CI](https://github.com/Anasshlaibi/ninga-v-update/actions/workflows/ci.yml/badge.svg?branch=phase-4-compression-engine)](https://github.com/Anasshlaibi/ninga-v-update/actions/workflows/ci.yml)
+
+**Project:** Verdanove — Atomos Ninja V Custom UI, Container & RAW Recorder Research  
 **Project Owner:** Anass Hlaibi  
-**Target Hardware:** Original Atomos Ninja V (5-inch monitor-recorder, AtomOS 11.19.00 baseline)  
+**Target Hardware:** Original Atomos Ninja V (`XCZU5EV`, AtomOS `11.19.00` baseline)  
 **Primary Camera Source:** Nikon ZR  
-**Current Phase:** Phase 0 — Environment & Asset Verification (Completed)
+**Current Status:** Phases 0–9 Active (Container RE, `RES0001` UI Hardware Boot & ARM64 NEON Prototype Tooling — see [`PROJECT_HANDOFF.md`](PROJECT_HANDOFF.md) for strict evidence vs. prototype boundaries)
+
+---
+
+## Hardware Boot Proof: Custom `SPIDI CINEMA LAB` Firmware (`ASFW` CRC-32 + `RES0001` UI)
+
+| Physical Ninja V Boot (`NO INPUT` Custom Overlay) | Physical Ninja V UI (`RES0001` Emerald Theme) |
+|---|---|
+| ![SPIDI Ninja V NO INPUT Boot](docs/images/spidi_ninja_v_no_input_boot.jpg) | ![SPIDI Ninja V Emerald UI Boot](docs/images/spidi_ninja_v_emerald_ui_boot.jpg) |
+| *Solved ASFW section CRC-32 (`tools/build_verified_spidi_fw.py`) and booted custom `SPIDI CINEMA LAB` branding cleanly on physical Ninja V test hardware.* | *Custom emerald `RES0001` UI theme running live on physical hardware (Activation ID & QR code blurred for privacy).* |
+
+> **Evidence boundary:** Container CRC-32 repacking and custom `RES0001` UI resource booting were executed on the project owner's physical test unit. The CinemaDNG capture daemon (`vraw_daemon` + `ARM64 NEON` 12-bit packing) and `libfakecopro.so` snooping scripts remain QEMU/host-validated prototypes and have **not** been verified capturing live HDMI/SDI camera frames on hardware (`Do not flash` unverified builds).
 
 ---
 
@@ -53,11 +66,11 @@ See [`project_structure.md`](project_structure.md) for the complete directory tr
 
 ---
 
-## 5. Phase 0 Deliverables
+## 5. Key Project Documents & Evidence Inventory
 
-- [`environment_report.md`](environment_report.md) — Workstation hardware, OS, WSL2, and toolchain audit.
-- [`firmware_manifest.json`](firmware_manifest.json) — Metadata and cryptographic hashes for `ATOMNJV.FW` (`11.19.00`).
-- [`SHA256SUMS`](SHA256SUMS) — Standard SHA-256 checksum file for `firmware/original/ATOMNJV.FW`.
-- [`project_structure.md`](project_structure.md) — Full directory map and lifecycle rules.
-- [`documentation/installation/tool_installation_guide.md`](documentation/installation/tool_installation_guide.md) — Installation & verification commands for missing host/WSL2 tools.
-- [`documentation/installation/firmware_preservation_checklist.md`](documentation/installation/firmware_preservation_checklist.md) — Protocol for acquiring, verifying, and archiving official Ninja V firmware assets.
+- [`PROJECT_HANDOFF.md`](PROJECT_HANDOFF.md) — Authoritative engineering boundary separating verified observations from unverified hardware prototypes.
+- [`fpga_inventory.md`](fpga_inventory.md) — Verified audit of all `15` encrypted `DPGA*.BIN` ZynqMP PL bitstreams, Artix-7 bitstreams, and Intel MAX 10 CPLD SVFs.
+- [`compression/arm64-port/arm64_port_report.md`](compression/arm64-port/arm64_port_report.md) — Blue Compressor AArch64 QEMU benchmark (`XCZU5EV` / Cortex-A53 feasibility).
+- [`deploy/ssd_payload/README_SSD_SETUP.md`](deploy/ssd_payload/README_SSD_SETUP.md) — Experimental SSD payload staging guide (`vraw_daemon_arm64` / `libfakecopro.so`).
+- [`environment_report.md`](environment_report.md), [`firmware_manifest.json`](firmware_manifest.json), [`SHA256SUMS`](SHA256SUMS) — Baseline `ATOMNJV.FW` (`11.19.00`) hashes and environment audit.
+- [`project_structure.md`](project_structure.md) — Directory map and lifecycle rules.

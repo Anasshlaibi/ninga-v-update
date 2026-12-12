@@ -1,10 +1,17 @@
-# Verdanove RAW — Master Caddy SSD Setup & Deployment Guide
+# Verdanove RAW — Master Caddy SSD Setup & Deployment Guide (Experimental)
 
 **Target Hardware:** Atomos Ninja V (5-inch HDR Monitor-Recorder)  
 **SoC Architecture:** Xilinx Zynq UltraScale+ XCZU5EV (Quad Cortex-A53 + Dual Cortex-R5)  
-**Supported Firmware:** AtomOS 11.19.00 (and 10.x baseline)  
-**Recording Format:** 12-Bit Uncompressed CinemaDNG (Bayer RGGB, 4K UHD 3840x2160 @ 24fps)  
-**Safety Guarantee:** **100% Non-Destructive**. Operates entirely in RAM overlays and external SATA SSD storage. **Never writes to internal NAND / QSPI flash.**
+**Supported Firmware Baseline:** AtomOS 11.19.00 (`ATOMNJV.FW`)  
+**Target Recording Format:** 12-Bit Uncompressed CinemaDNG (Bayer RGGB, 4K UHD 3840x2160 @ 24fps)
+
+> [!WARNING]
+> **Experimental Research Prototype — Not Proven for Live Hardware Capture**
+>
+> Per [`PROJECT_HANDOFF.md`](../../PROJECT_HANDOFF.md):
+> - `vraw_daemon_arm64`, `libfakecopro.so`, and these SSD scripts have **NOT** been demonstrated to capture live HDMI/SDI camera frames on a physical Atomos Ninja V.
+> - Stock AtomOS automount rules do **not** execute `autorun.sh` or `autorun_once.sh` automatically on SSD insertion.
+> - While these scripts stage into `/tmp/` and log to the SSD without touching NAND/QSPI flash, restarting `/etc/init.d/video_pipeline.sh` under `LD_PRELOAD` or flashing custom `.FW` images carries real stability/bricking risk on hardware. Do **not** run on production devices.
 
 ---
 
@@ -35,19 +42,21 @@ F:\ (or /run/media/NINJAV-sda1/)
     │   └── vraw.conf              # 4K resolution, 24fps, DNG tags
     ├── clips/                     # Output directory where .dng clips appear
     ├── logs/                      # Runtime CoPro & capture logs
-    ├── install_sidecar.sh         # Non-destructive RAM overlay helper
-    ├── run_recorder.sh            # Standalone / direct CoPro recorder launcher
-    └── snoop_video_pipeline.sh    # Non-destructive stock video_pipeline LD_PRELOAD snooper
+    ├── install_sidecar.sh         # Experimental RAM overlay helper (unverified on hardware)
+    ├── run_recorder.sh            # Standalone synthetic / CoPro recorder launcher
+    └── snoop_video_pipeline.sh    # Experimental video_pipeline LD_PRELOAD snooper
 ```
+
+*(If rebuilding binaries from source, run `make -C recording-engine ssd-payload`.)*
 
 ---
 
-## 3. How the Non-Destructive Execution Works
+## 3. Intended RAM & SSD Execution Architecture
 
 When the SSD is inserted into the Atomos Ninja V Master Caddy slot:
 
 1. **Automount:** Stock udev/systemd (`/etc/udev/scripts/mount.sh`) mounts the drive under `/run/media/<LABEL>-sda1` (for label `NINJAV`, `/run/media/NINJAV-sda1`, or `/run/media/sda1` if unlabeled). Stock AtomOS udev rules do **not** run `autorun.sh` automatically on insert.
-2. **Zero Internal Flash Writes:** Scripts stage binaries into `/tmp/verdanove_bin/` (RAM tmpfs, bypassing exFAT `noexec`) and write all captures/logs back to `verdanove/` on the SSD. Everything in `/tmp` disappears on reboot.
+2. **RAM Staging:** Scripts stage binaries into `/tmp/verdanove_bin/` (RAM tmpfs, bypassing exFAT `noexec`) and write outputs/logs to `verdanove/` on the SSD. Anything placed in `/tmp` is cleared on reboot; behavior on physical Ninja V hardware remains experimental.
 3. **Execution via Shell (UART Serial `ttyPS0` at `115200` baud 8N1 or network shell):**
    ```sh
    # Mode A: Live CoPro snooping + frame forwarding via libfakecopro.so:
@@ -72,7 +81,9 @@ When the SSD is inserted into the Atomos Ninja V Master Caddy slot:
 ./run_recorder.sh --standalone 240
 ```
 
-### Live Terminal Feedback
+### Illustrative Host / Standalone Simulation Log (Synthetic Data — Not Physical Hardware Capture)
+> The sample output below illustrates standalone synthetic-frame DNG writer output on host/emulated tmpfs (notice the cached `~2000 MB/s` tmpfs write rate), **not** verified live camera capture over Ninja V `/dev/copro_comms*`.
+
 ```text
 ====================================================================
  Verdanove RAW Native C Integration Daemon (vraw_daemon)

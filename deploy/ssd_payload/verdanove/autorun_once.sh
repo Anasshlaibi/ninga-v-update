@@ -19,6 +19,11 @@ SYSLOG_COPY="${SSD_DIR}/logs/copro_syslog_${TS}.log"
 
 echo "[VRAW_AUTO] Starting at $(date 2>/dev/null || echo boot) from $SSD_DIR"
 
+if [ ! -f "${SSD_DIR}/bin/vraw_daemon_arm64" ] || [ ! -f "${SSD_DIR}/bin/libfakecopro.so" ]; then
+    echo "[VRAW_AUTO_ERR] Missing payload binary in ${SSD_DIR}/bin/. Build with: make -C recording-engine ssd-payload" >&2
+    exit 1
+fi
+
 mkdir -p "$RAM_DIR" "${SSD_DIR}/logs" "$CLIP_DIR"
 cp -f "${SSD_DIR}/bin/vraw_daemon_arm64" "${RAM_DIR}/vraw_daemon_arm64"
 cp -f "${SSD_DIR}/bin/libfakecopro.so" "${RAM_DIR}/libfakecopro.so"

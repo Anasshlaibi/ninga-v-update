@@ -18,6 +18,7 @@ compression/blue-compressor/repo/
 *.o
 *.a
 *.so
+!deploy/ssd_payload/verdanove/bin/libfakecopro.so
 *.dll
 *.exe
 *.pdb

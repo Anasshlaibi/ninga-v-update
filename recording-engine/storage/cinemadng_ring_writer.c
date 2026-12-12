@@ -1,4 +1,6 @@
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -10,6 +12,8 @@
 #include <errno.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+
+#include "../neon_bayer_pack.h"
 
 #define WIDTH 3840
 #define HEIGHT 2160
@@ -83,6 +87,7 @@ typedef struct {
 
 // Generate Adobe DNG 1.4 / CinemaDNG compliant TIFF header with full camera metadata
 static void build_dng_header(uint8_t *hdr, uint32_t frame_index) {
+    (void)frame_index;
     memset(hdr, 0, HEADER_SIZE);
 
     // 1. TIFF Header: Little Endian ("II"), Magic 42, IFD0 offset at byte 8
@@ -148,21 +153,9 @@ static void build_dng_header(uint8_t *hdr, uint32_t frame_index) {
     memcpy(hdr + p, &next_ifd, 4);
 }
 
-// Generate realistic synthetic 12-bit Bayer pixels
+// Generate realistic synthetic 12-bit Bayer pixels using NEON on AArch64
 static void fill_synthetic_12bit_bayer(uint8_t *pixel_buf, uint32_t frame_index) {
-    size_t byte_idx = 0;
-    for (uint32_t y = 0; y < HEIGHT; y++) {
-        for (uint32_t x = 0; x < WIDTH; x += 2) {
-            uint16_t val_a = (uint16_t)((x * 4095) / WIDTH);
-            uint16_t val_b = (uint16_t)(((x + 1) * 4095) / WIDTH);
-            val_a = (val_a + (frame_index * 32)) & 0x0FFF;
-            val_b = (val_b + (frame_index * 32)) & 0x0FFF;
-
-            pixel_buf[byte_idx++] = (val_a >> 4) & 0xFF;
-            pixel_buf[byte_idx++] = ((val_a & 0x0F) << 4) | ((val_b >> 8) & 0x0F);
-            pixel_buf[byte_idx++] = val_b & 0xFF;
-        }
-    }
+    vraw_fill_synthetic_12bit_bayer(pixel_buf, WIDTH, HEIGHT, frame_index, 32U);
 }
 
 // Consumer thread: Writes CinemaDNG frames to disk with direct I/O
@@ -204,6 +197,10 @@ static void *disk_writer_thread(void *arg) {
         if (fd >= 0) {
             ssize_t w = write(fd, slot->buffer, TOTAL_FRAME_BYTES);
             close(fd);
+            if (w != (ssize_t)TOTAL_FRAME_BYTES) {
+                fprintf(stderr, "[DISK_WRITER] Short write on %s: %zd\n", filename, w);
+                continue;
+            }
             q->written_frames++;
 
             clock_gettime(CLOCK_MONOTONIC, &t1);

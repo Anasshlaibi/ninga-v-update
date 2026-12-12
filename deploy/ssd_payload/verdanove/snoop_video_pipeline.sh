@@ -2,16 +2,9 @@
 # ==============================================================================
 # Verdanove CoPro Runtime Snooper & Forwarder Launcher (Ninja V AArch64)
 #
-# Non-destructive (100% RAM + SSD only; never modifies internal flash):
-#   1. Stages libfakecopro.so and vraw_daemon_arm64 into /tmp/verdanove_bin.
-#   2. Captures stock video_pipeline command-line flags from /proc, then stops
-#      /etc/init.d/video_pipeline.sh cleanly.
-#   3. Starts vraw_daemon_arm64 --fwd-sock /tmp/vraw_copro_fwd.sock (unless
-#      --snoop-only is passed).
-#   4. Relaunches /usr/bin/video_pipeline with LD_PRELOAD=libfakecopro.so and
-#      COPRO_FWD_SOCK=/tmp/vraw_copro_fwd.sock, logging all CoPro RX/TX packets
-#      to the SSD under verdanove/logs/.
-#   5. On Ctrl+C / SIGTERM, restores stock /etc/init.d/video_pipeline.sh.
+# Experimental CoPro Snooper & Forwarder Launcher (Ninja V AArch64)
+# NOTE: Unverified on physical Ninja V capture pipelines (see PROJECT_HANDOFF.md).
+# Runs in RAM (/tmp) + SSD only; rebuild missing binaries via `make -C recording-engine ssd-payload`.
 # ==============================================================================
 
 set -e

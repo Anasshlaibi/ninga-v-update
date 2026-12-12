@@ -1,4 +1,6 @@
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -8,6 +10,8 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+
+#include "../neon_bayer_pack.h"
 
 #define WIDTH 3840
 #define HEIGHT 2160
@@ -50,14 +54,9 @@ typedef struct {
 } TiffEntry;
 #pragma pack(pop)
 
-static void write_rational(uint8_t *buf, uint32_t offset, int32_t num, int32_t den) {
-    int32_t *p = (int32_t *)(buf + offset);
-    p[0] = num;
-    p[1] = den;
-}
-
 // Generate Adobe DNG 1.4 / CinemaDNG compliant 4KB header
 static void build_dng_header(uint8_t *hdr, uint32_t frame_index) {
+    (void)frame_index;
     memset(hdr, 0, HEADER_SIZE);
 
     // TIFF Header: Little Endian ("II"), Magic 42, IFD0 offset at byte 8
@@ -71,8 +70,6 @@ static void build_dng_header(uint8_t *hdr, uint32_t frame_index) {
     uint32_t p = 8;
     memcpy(hdr + p, &num_entries, 2);
     p += 2;
-
-    uint32_t extra_data = 512; // Extra rational data space in header
 
     TiffEntry entries[15];
     int idx = 0;
@@ -117,28 +114,9 @@ static void build_dng_header(uint8_t *hdr, uint32_t frame_index) {
     memcpy(hdr + p, &next_ifd, 4);
 }
 
-// Generate realistic 12-bit Bayer test pattern (RGGB color gradient with diagonal ramp)
+// Generate realistic 12-bit Bayer test pattern using NEON on AArch64
 static void fill_synthetic_12bit_bayer(uint8_t *pixel_buf, uint32_t frame_index) {
-    // 12-bit packed: 2 pixels stored in 3 bytes
-    // Pixel A: bits 11..0 -> [Byte0: A[11..4]], [Byte1: (A[3..0]<<4) | B[11..8]], [Byte2: B[7..0]]
-    uint32_t total_pixels = WIDTH * HEIGHT;
-    size_t byte_idx = 0;
-
-    for (uint32_t y = 0; y < HEIGHT; y++) {
-        for (uint32_t x = 0; x < WIDTH; x += 2) {
-            // Determine pixel A color channel (RGGB)
-            uint16_t val_a = (uint16_t)((x * 4095) / WIDTH);
-            uint16_t val_b = (uint16_t)(((x + 1) * 4095) / WIDTH);
-
-            // Add frame-dependent dynamic wave
-            val_a = (val_a + (frame_index * 64)) & 0x0FFF;
-            val_b = (val_b + (frame_index * 64)) & 0x0FFF;
-
-            pixel_buf[byte_idx++] = (val_a >> 4) & 0xFF;
-            pixel_buf[byte_idx++] = ((val_a & 0x0F) << 4) | ((val_b >> 8) & 0x0F);
-            pixel_buf[byte_idx++] = val_b & 0xFF;
-        }
-    }
+    vraw_fill_synthetic_12bit_bayer(pixel_buf, WIDTH, HEIGHT, frame_index, 64U);
 }
 
 int main(int argc, char **argv) {
