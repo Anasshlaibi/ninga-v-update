@@ -20,6 +20,7 @@
 #include <signal.h>
 
 #include "atomos_copro_abi.h"
+#include "neon_bayer_pack.h"
 
 static volatile int g_running = 1;
 static void sig_handler(int sig) {
@@ -253,21 +254,9 @@ static void *disk_writer_thread(void *arg) {
     return NULL;
 }
 
-// Generate realistic synthetic 12-bit Bayer frame (fallback/test generator)
+// Generate realistic synthetic 12-bit Bayer frame using NEON on AArch64
 static void fill_synthetic_12bit_bayer(uint8_t *pixel_buf, uint32_t frame_index) {
-    size_t byte_idx = 0;
-    for (uint32_t y = 0; y < HEIGHT; y++) {
-        for (uint32_t x = 0; x < WIDTH; x += 2) {
-            uint16_t val_a = (uint16_t)((x * 4095) / WIDTH);
-            uint16_t val_b = (uint16_t)(((x + 1) * 4095) / WIDTH);
-            val_a = (val_a + (frame_index * 32)) & 0x0FFF;
-            val_b = (val_b + (frame_index * 32)) & 0x0FFF;
-
-            pixel_buf[byte_idx++] = (val_a >> 4) & 0xFF;
-            pixel_buf[byte_idx++] = ((val_a & 0x0F) << 4) | ((val_b >> 8) & 0x0F);
-            pixel_buf[byte_idx++] = val_b & 0xFF;
-        }
-    }
+    vraw_fill_synthetic_12bit_bayer(pixel_buf, WIDTH, HEIGHT, frame_index, 32U);
 }
 
 // Connect to AtomOS video_pipeline IPC socket
